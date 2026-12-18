@@ -1,0 +1,16 @@
+{
+  "name": "rookwell-capital",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ROOKWELL CAPITAL trading education, market monitoring, paper trading and strategy research platform",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test", "check": "node --check server.js && node --check public/app.js && node --check public/engine.js && node --check lib/engine.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0"
+  }
+}
