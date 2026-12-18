@@ -1,7 +1,0 @@
-services:
-  - type: web
-    name: rookwell-capital
-    runtime: node
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /health
