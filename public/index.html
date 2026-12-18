@@ -370,6 +370,7 @@
       <div class="nav-group">
         <div class="nav-label">Platform</div>
         <button class="nav-btn active" onclick="switchView('overview', this)">Overview Dashboard</button>
+        <button class="nav-btn" onclick="switchView('academy', this)">Trading Academy</button>
         <button class="nav-btn" onclick="switchView('bots', this)">Trading Bot Engine <span class="dot live" id="navBotDot"></span></button>
         <button class="nav-btn" onclick="switchView('deriv', this)">Deriv API Connector <span class="dot" id="navDerivDot"></span></button>
         <button class="nav-btn" onclick="switchView('scanner', this)">Market Scanner</button>
@@ -406,12 +407,12 @@
       <header class="topbar">
         <div class="page-title">
           <h2 id="viewTitle">Institutional Overview</h2>
-          <p id="viewSubtitle">Real-time multi-strategy bot execution, risk telemetry & Deriv WebSocket bridge</p>
+          <p id="viewSubtitle">Market monitoring, learning tools and account telemetry</p>
         </div>
         <div class="top-actions">
           <span class="badge gold" id="feedBadge">FEED: SIMULATED</span>
           <button class="btn btn-danger" onclick="emergencyStop()">Emergency Stop Bots</button>
-          <button class="btn btn-gold" onclick="switchView('deriv', document.querySelectorAll('.nav-btn')[2])">Connect Deriv</button>
+          <button class="btn btn-gold" onclick="switchView('deriv', document.querySelectorAll('.nav-btn')[3])">Connect Deriv</button>
         </div>
       </header>
 
@@ -421,6 +422,10 @@
 
       <!-- OVERVIEW VIEW -->
       <section id="view-overview" class="view active">
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card"><span class="gold-txt">LEARN MODE</span><h3 style="margin:8px 0">Start with the basics</h3><p class="metric-note">Lessons, strategy explanations and a practice journal. No real-money orders.</p><button class="btn btn-gold" style="margin-top:12px" onclick="switchView('academy', document.querySelectorAll('.nav-btn')[1])">Open Trading Academy</button></div>
+          <div class="card"><span class="gold-txt">ACTIVE TRADER</span><h3 style="margin:8px 0">Monitor your Deriv account</h3><p class="metric-note">Connect your own Deriv account, view live prices and monitor balance. Order execution is disabled pending full demo validation.</p><button class="btn btn-gold" style="margin-top:12px" onclick="switchView('deriv', document.querySelectorAll('.nav-btn')[3])">Connect Deriv</button></div>
+        </div>
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-label">Net P&L (Session)</div>
@@ -516,6 +521,18 @@
         </div>
       </section>
 
+      <!-- TRADING ACADEMY -->
+      <section id="view-academy" class="view">
+        <div class="grid-2">
+          <div class="card"><span class="gold-txt">01 · FOUNDATIONS</span><h3 style="margin:10px 0">How markets move</h3><p class="metric-note">Learn what an underlying market is, how prices change, what volatility means, and why a chart is a record of past prices rather than a promise about the next move.</p></div>
+          <div class="card"><span class="gold-txt">02 · CHART READING</span><h3 style="margin:10px 0">Trends and momentum</h3><p class="metric-note">Study higher highs and higher lows, support and resistance, moving averages, RSI and breakout structure. Indicators describe conditions; they do not predict with certainty.</p></div>
+          <div class="card"><span class="gold-txt">03 · CONTRACTS</span><h3 style="margin:10px 0">Understand the product</h3><p class="metric-note">Before placing any order, understand the contract type, stake, duration, payout, maximum loss, expiry and early-sale conditions shown by the broker.</p></div>
+          <div class="card"><span class="gold-txt">04 · RISK FIRST</span><h3 style="margin:10px 0">Protect your practice account</h3><p class="metric-note">Set a small fixed stake, a session loss limit and a daily stop. Never chase losses, borrow to trade or increase stakes to recover a losing run.</p></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Beginner practice path</h3><ol style="margin:12px 0 0 20px;color:var(--text-secondary);line-height:2;font-size:13px"><li>Connect a Deriv Virtual/Demo account.</li><li>Watch live prices without placing trades.</li><li>Write down a setup and the reason for it.</li><li>Use the paper journal to record hypothetical entries and exits.</li><li>Review at least 20 practice examples before considering any live decision.</li></ol><div class="notice" style="margin-top:14px">Learning mode is educational. Demo results do not guarantee real-market results.</div></div>
+        <div class="card" style="margin-top:16px"><h3>Paper practice journal</h3><p class="metric-note" style="margin:8px 0 14px">Record hypothetical trades. Entries stay in this browser only and are not sent to Deriv.</p><div class="form-grid"><div class="field"><label>Market</label><select id="practiceSymbol"><option>R_75</option><option>R_100</option><option>frxEURUSD</option><option>cryBTCUSD</option></select></div><div class="field"><label>Direction</label><select id="practiceSide"><option>CALL</option><option>PUT</option></select></div><div class="field"><label>Hypothetical entry</label><input id="practiceEntry" type="number" step="any" placeholder="Entry price"></div><div class="field"><label>Hypothetical exit</label><input id="practiceExit" type="number" step="any" placeholder="Exit price"></div></div><div class="field" style="margin-top:10px"><label>Reason for the setup</label><input id="practiceNote" type="text" maxlength="180" placeholder="e.g. EMA trend + pullback confirmation"></div><button class="btn btn-gold" style="margin-top:12px" onclick="savePracticeEntry()">Save practice entry</button><div id="practiceJournal" style="margin-top:14px"></div></div>
+      </section>
+
       <!-- BOTS VIEW -->
       <section id="view-bots" class="view">
         <div class="grid-2">
@@ -549,7 +566,7 @@
           <div class="card">
             <h3 style="font-size:16px; margin-bottom:14px;">Manual Trade Override</h3>
             <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:14px;">
-              Places a trade via your active connection (Deriv WebSocket if connected, or local Paper Engine).
+              Order execution is not enabled in this release. Use the paper journal and demo account monitoring while the current Options API contract mapping is validated.
             </p>
             <div class="form-grid">
               <div class="field">
@@ -567,8 +584,7 @@
               </div>
             </div>
             <div style="margin-top:16px; display:flex; gap:10px;">
-              <button class="btn btn-emerald" style="flex:1;" onclick="manualTrade('CALL')">BUY / CALL ▲</button>
-              <button class="btn btn-danger" style="flex:1;" onclick="manualTrade('PUT')">SELL / PUT ▼</button>
+              <button class="btn" style="flex:1;opacity:.55;cursor:not-allowed" disabled>ORDER PREVIEW ONLY</button>
             </div>
           </div>
         </div>
@@ -586,7 +602,10 @@
             </div>
             <div id="oauthStatus" class="metric-note" style="margin-top:14px;">Not connected. Select Connect to Deriv to sign in securely.</div>
             <div id="oauthAccounts" style="margin-top:12px;"></div>
-            <p class="metric-note" style="margin-top:14px;">OAuth login is enabled through the ROOKWELL server. Automated order execution remains disabled until the trading engine is fully migrated and tested against Deriv's current Options WebSocket API. Start with a virtual account.</p>
+            <div class="field" style="margin-top:14px"><label for="rookwellAccountSelect">Choose account for monitoring</label><select id="rookwellAccountSelect"><option value="">Connect Deriv first</option></select></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-gold" onclick="connectSelectedAccount()">Connect selected account</button><button class="btn" onclick="disconnectAccountSocket()">Close account feed</button></div>
+            <p class="metric-note" style="margin-top:10px">Demo is recommended. Real-account connection is read-only in this release. No order execution is enabled.</p>
+            <p class="metric-note" style="margin-top:14px;">OAuth login and account monitoring use Deriv’s current Options API connection flow. Trade execution remains disabled pending contract-by-contract validation and demo testing.</p>
           </div>
           <div class="card" style="grid-column:1 / -1;">
             <h3 style="font-size:15px; margin-bottom:8px;">Privacy and authorization</h3>
@@ -742,6 +761,9 @@
       derivConnected: false,
       derivAuthorized: false,
       derivAccount: null,
+      derivAccounts: [],
+      marketWs: null,
+      selectedAccountId: null,
       pendingProposal: null,
       pendingProposalMeta: null,
       pnl: 0,
@@ -782,7 +804,8 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       const titles = {
-        overview: ['Institutional Overview', 'Real-time multi-strategy bot execution, risk telemetry & Deriv WebSocket bridge'],
+        overview: ['Institutional Overview', 'Market monitoring, learning tools and account telemetry'],
+        academy: ['Trading Academy', 'Beginner lessons and a structured demo-practice pathway'],
         bots: ['Trading Bot Engine', 'Configure risk controls, active strategies & manual execution override'],
         deriv: ['Deriv API Connector', 'Direct WebSocket bridge to wss://ws.derivws.com/websockets/v3'],
         scanner: ['Market Scanner', 'Live multi-asset technical signal monitor'],
@@ -829,6 +852,8 @@
     }
 
     function toggleBot(key) {
+      addLog('Automated order execution is disabled in this release. Strategy signals remain for study only.', 'log-sys');
+      return;
       const bot = state.bots[key];
       bot.active = !bot.active;
       if (bot.active && (!state.derivAuthorized || !state.derivAccount?.is_virtual)) {
@@ -842,6 +867,8 @@
     }
 
     function startAllBots() {
+      addLog('Bots are in study-only mode. Live order execution is not enabled.', 'log-sys');
+      return;
       Object.keys(state.bots).forEach(k => {
         if (!state.bots[k].active) toggleBot(k);
       });
@@ -919,7 +946,7 @@
 
     // 1.5s Engine Loop
     setInterval(() => {
-      if (!state.derivConnected) {
+      if (!state.marketWs || state.marketWs.readyState !== WebSocket.OPEN) {
         Object.keys(state.prices).forEach(sym => {
           const arr = state.prices[sym];
           const last = arr[arr.length - 1];
@@ -1030,8 +1057,12 @@
         }
         status.textContent = 'Deriv authorization active for this browser session.';
         if (Array.isArray(data.accounts) && data.accounts.length) {
+          state.derivAccounts = data.accounts;
+          const picker = document.getElementById('rookwellAccountSelect');
+          picker.innerHTML = '<option value="">Select an account</option>' + data.accounts.map(a => `<option value="${String(a.account_id).replace(/[^A-Za-z0-9]/g,'')}">${String(a.account_type || 'Deriv')} · ${String(a.currency || '')} · ending ${String(a.account_id).slice(-4)}</option>`).join('');
           accountsBox.innerHTML = '<div class="metric-note" style="margin-bottom:6px;">Accounts returned by Deriv:</div>' + data.accounts.map(a => `<div class="metric-note" style="padding:8px 10px;margin:5px 0;background:#080c14;border-radius:8px;"><strong>${String(a.account_id).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong> · ${String(a.account_type || 'Deriv account')} · ${String(a.currency || '')}</div>`).join('');
         } else {
+          state.derivAccounts = [];
           accountsBox.textContent = 'Authorization received. Deriv did not return account details in the expected format; account discovery needs checking.';
         }
       } catch (_) { status.textContent = 'Could not check the ROOKWELL authentication service.'; }
@@ -1043,6 +1074,9 @@
       if (state.derivWs) { try { state.derivWs.close(); } catch (_) {} state.derivWs = null; }
       const status = document.getElementById('oauthStatus');
       const accountsBox = document.getElementById('oauthAccounts');
+      disconnectAccountSocket();
+      state.derivAccounts = [];
+      const picker = document.getElementById('rookwellAccountSelect'); if (picker) picker.innerHTML = '<option value="">Connect Deriv first</option>';
       if (status) status.textContent = 'Disconnected from Deriv.';
       if (accountsBox) accountsBox.innerHTML = '';
       document.getElementById('derivStateText').textContent = 'Disconnected';
@@ -1058,11 +1092,103 @@
       }
     });
 
+    function renderPracticeJournal() {
+      const box=document.getElementById('practiceJournal'); if(!box) return;
+      let rows=[]; try { rows=JSON.parse(localStorage.getItem('rookwellPracticeJournal')||'[]'); } catch (_) {}
+      box.innerHTML=rows.length ? rows.slice(0,20).map(r=>`<div class="metric-note" style="padding:9px;border-bottom:1px solid var(--border-subtle)"><strong>${r.symbol} · ${r.side}</strong> · ${r.entry} → ${r.exit}<br><span>${r.note.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><br><small>${r.time}</small></div>`).join('') : '<div class="metric-note">No practice entries yet.</div>';
+    }
+    function savePracticeEntry() {
+      const symbol=document.getElementById('practiceSymbol').value, side=document.getElementById('practiceSide').value;
+      const entry=Number(document.getElementById('practiceEntry').value), exit=Number(document.getElementById('practiceExit').value), note=document.getElementById('practiceNote').value.trim();
+      if(!Number.isFinite(entry)||!Number.isFinite(exit)||entry<=0||exit<=0||!note){addLog('Enter valid entry/exit prices and a reason for the practice setup.','log-sell');return;}
+      let rows=[]; try{rows=JSON.parse(localStorage.getItem('rookwellPracticeJournal')||'[]')}catch(_){}
+      rows.unshift({symbol,side,entry,exit,note,time:new Date().toLocaleString()});
+      localStorage.setItem('rookwellPracticeJournal',JSON.stringify(rows.slice(0,100)));
+      document.getElementById('practiceEntry').value=''; document.getElementById('practiceExit').value=''; document.getElementById('practiceNote').value='';
+      renderPracticeJournal(); addLog('Paper practice entry saved in this browser.','log-buy');
+    }
+
+    // Public live prices are read-only and do not require a Deriv login.
+    function connectPublicMarketFeed() {
+      if (state.marketWs && state.marketWs.readyState <= 1) return;
+      try {
+        state.marketWs = new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+        state.marketWs.onopen = () => {
+          ['R_75','R_100','frxEURUSD'].forEach((symbol, i) => state.marketWs.send(JSON.stringify({ticks:symbol, subscribe:1, req_id:700+i})));
+          document.getElementById('feedBadge').textContent = 'FEED: LIVE MARKET';
+          document.getElementById('feedBadge').className = 'badge emerald';
+          addLog('Connected to Deriv public market data. Prices are live; orders remain disabled.', 'log-buy');
+        };
+        state.marketWs.onmessage = ev => {
+          let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+          if (m.msg_type === 'tick' && m.tick) {
+            const sym = m.tick.symbol, quote = Number(m.tick.quote);
+            if (Number.isFinite(quote)) {
+              if (!state.prices[sym]) state.prices[sym] = [];
+              state.prices[sym].push(quote); if (state.prices[sym].length > 120) state.prices[sym].shift();
+              const priceEl = document.getElementById('lastTickPrice'); if (priceEl && sym === 'R_75') priceEl.textContent = `R_75: ${quote}`;
+              const derivTick = document.getElementById('derivTickText'); if (derivTick) derivTick.textContent = `${sym}: ${quote}`;
+              renderScanner();
+            }
+          }
+        };
+        state.marketWs.onclose = () => { const b=document.getElementById('feedBadge'); if(b){b.textContent='FEED: OFFLINE';b.className='badge gold';} };
+        state.marketWs.onerror = () => addLog('Public market feed error. Refresh to retry.', 'log-sell');
+      } catch (e) { addLog('Could not start public market feed.', 'log-sell'); }
+    }
+
+    async function connectSelectedAccount() {
+      const accountId = document.getElementById('rookwellAccountSelect').value;
+      const account = state.derivAccounts.find(a => a.account_id === accountId);
+      if (!account) { addLog('Choose a Deriv account first.', 'log-sell'); return; }
+      const isVirtual = /demo|virtual/i.test(String(account.account_type)) || /^VRT/i.test(accountId);
+      if (!isVirtual && !confirm('This is a REAL account. ROOKWELL will connect for read-only monitoring only. No trades can be placed. Continue?')) return;
+      try {
+        const r = await fetch('/api/deriv/otp', {method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({account_id:accountId})});
+        const data = await r.json();
+        if (!r.ok || !data.url) throw new Error(data.error || 'Could not create Deriv connection.');
+        disconnectAccountSocket();
+        state.derivAccount = { ...account, is_virtual:isVirtual };
+        state.selectedAccountId = accountId;
+        state.derivWs = new WebSocket(data.url);
+        document.getElementById('derivStateText').textContent = 'Connecting…';
+        state.derivWs.onopen = () => {
+          state.derivConnected = true; state.derivAuthorized = true;
+          document.getElementById('derivStateText').textContent = 'Connected · Read only';
+          document.getElementById('derivLoginId').textContent = `••••${accountId.slice(-4)} (${isVirtual?'Demo':'Real'})`;
+          state.derivWs.send(JSON.stringify({balance:1, subscribe:1, req_id:810}));
+          state.derivWs.send(JSON.stringify({ticks:'R_75', subscribe:1, req_id:811}));
+          document.getElementById('navDerivDot').classList.add('live');
+          addLog(`Connected to Deriv ${isVirtual?'demo':'real'} account for monitoring.`, 'log-buy');
+        };
+        state.derivWs.onmessage = ev => {
+          let m; try { m=JSON.parse(ev.data); } catch (_) { return; }
+          if (m.msg_type === 'balance' && m.balance) {
+            const amount = Number(m.balance.balance); const currency = m.balance.currency || account.currency || '';
+            document.getElementById('derivBalText').textContent = `${currency} ${amount.toFixed(2)}`;
+            document.getElementById('sidebarBalance').textContent = `${currency} ${amount.toFixed(2)}`;
+            document.getElementById('sidebarAcctText').textContent = `${isVirtual?'Demo':'Real'} account · ••••${accountId.slice(-4)}`;
+          }
+          if (m.msg_type === 'tick' && m.tick) document.getElementById('derivTickText').textContent = `${m.tick.symbol}: ${m.tick.quote}`;
+          if (m.error) addLog(`Deriv: ${m.error.message || 'Request error'}`, 'log-sell');
+        };
+        state.derivWs.onerror = () => { document.getElementById('derivStateText').textContent='Connection error'; addLog('Authenticated Deriv WebSocket reported an error.', 'log-sell'); };
+        state.derivWs.onclose = () => { state.derivConnected=false; state.derivAuthorized=false; document.getElementById('derivStateText').textContent='Disconnected'; };
+      } catch (e) { addLog(e.message || 'Account connection failed.', 'log-sell'); }
+    }
+    function disconnectAccountSocket() {
+      if (state.derivWs) { try { state.derivWs.close(); } catch (_) {} }
+      state.derivWs=null; state.derivConnected=false; state.derivAuthorized=false; state.derivAccount=null; state.selectedAccountId=null;
+      const status=document.getElementById('derivStateText'); if(status) status.textContent='Disconnected';
+    }
+
     // No token persistence: connect only after the operator enters a token for this session.
     document.addEventListener('DOMContentLoaded', () => {
       addLog('Rookwell Capital unified workspace initialized. Paper display only until Deriv is connected.', 'log-sys');
       renderAll();
       renderScanner();
+      connectPublicMarketFeed();
+      renderPracticeJournal();
       document.getElementById('kpiPnl').textContent = '$0.00';
       document.getElementById('kpiWinRate').textContent = '—';
       document.getElementById('kpiPF').textContent = '—';
