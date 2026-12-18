@@ -578,42 +578,23 @@
       <section id="view-deriv" class="view">
         <div class="grid-2">
           <div class="card">
-            <h3 style="font-size:17px; margin-bottom:6px;">Deriv WebSocket API Connection</h3>
-            <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:16px;">
-              Connects directly to <code>wss://ws.derivws.com/websockets/v3</code>. Use a <strong>Demo/Virtual API Token</strong> with Read + Trade scopes for safe testing. For public production hosting, route tokens through your Python backend (<code>backend/app/deriv_client.py</code>) instead of pasting them in the browser.
-            </p>
-            <div class="form-grid">
-              <div class="field">
-                <label>Deriv App ID</label>
-                <input type="text" id="derivAppId" value="1089" placeholder="e.g. 34zuq3fv5kzUKQfz5C9s" />
-              </div>
-              <div class="field">
-                <label>Stream Symbol</label>
-                <select id="derivSymbol">
-                  <option value="R_75">Volatility 75 Index (R_75)</option>
-                  <option value="R_100">Volatility 100 Index (R_100)</option>
-                  <option value="frxEURUSD">EUR/USD (frxEURUSD)</option>
-                  <option value="cryBTCUSD">BTC/USD (cryBTCUSD)</option>
-                </select>
-              </div>
-              <div class="field" style="grid-column: 1 / -1;">
-                <label>Deriv API Token (Demo/Virtual recommended — kept in browser memory only)</label>
-                <input type="password" id="derivToken" placeholder="Paste your Deriv API Token here (optional for public price ticks)" />
-              </div>
-            </div>
-            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <h3 style="font-size:17px; margin-bottom:6px;">Connect your Deriv account securely</h3>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:16px;">Sign in on Deriv's official website. ROOKWELL never asks for or sees your Deriv password or a manually generated API token. Each member authorizes their own account.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button class="btn btn-gold" onclick="connectDeriv()">Connect to Deriv</button>
-              
-              <button class="btn" onclick="disconnectDeriv()">Disconnect (Use Simulation)</button>
+              <button class="btn" onclick="disconnectDeriv()">Disconnect</button>
             </div>
+            <div id="oauthStatus" class="metric-note" style="margin-top:14px;">Not connected. Select Connect to Deriv to sign in securely.</div>
+            <div id="oauthAccounts" style="margin-top:12px;"></div>
+            <p class="metric-note" style="margin-top:14px;">OAuth login is enabled through the ROOKWELL server. Automated order execution remains disabled until the trading engine is fully migrated and tested against Deriv's current Options WebSocket API. Start with a virtual account.</p>
           </div>
-
-          <div class="card" style="grid-column: 1 / -1; margin-top: 2px;">
-            <h3 style="font-size:15px; margin-bottom:8px;">Active Deriv Integration (from TRADETOOL.zip)</h3>
+          <div class="card" style="grid-column:1 / -1;">
+            <h3 style="font-size:15px; margin-bottom:8px;">Privacy and authorization</h3>
             <ul style="margin-left:18px; color:var(--text-secondary); font-size:12.5px; line-height:1.7;">
-              <li><strong>Pre-configured App ID:</strong> Uses <code>DERIV_APP_ID = "34zuq3fv5kzUKQfz5C9s"</code> and opens <code>wss://ws.derivws.com/websockets/v3?app_id=${DERIV_APP_ID}</code> automatically on page load (<code>DOMContentLoaded &rarr; initWebSocket()</code>).</li>
-              <li><strong>OAuth Login Flow:</strong> <code>initiateDerivOAuth()</code> redirects to <code>https://oauth.deriv.com/oauth2/authorize?app_id=...&amp;l=EN&amp;brand=deriv</code> with callback URL <code>https://tradetool.netlify.app/callback</code>.</li>
-              <li><strong>Automatic Token Authorization:</strong> <code>handleOAuthCallback()</code> reads <code>token1</code> and <code>acct1</code> from the redirect URL, stores them in <code>localStorage</code>, and sends <code>{ authorize: token }</code> over the open WebSocket so live trades (<code>buy</code>) can be placed.</li>
+              <li>Members enter credentials only on Deriv's official login page.</li>
+              <li>Authorization codes and access tokens are handled by the ROOKWELL server, not saved in browser local storage.</li>
+              <li>Each member's login is isolated in a secure, HTTP-only session cookie.</li>
+              <li>Deriv access expires; members reconnect through Deriv when required.</li>
             </ul>
           </div>
           <div class="card">
@@ -725,7 +706,7 @@
             <li><strong>Buy your domain</strong> from a registrar such as Namecheap, Cloudflare Registrar, or GoDaddy (e.g. <code>rookwellcapital.com</code>).</li>
             <li><strong>Host this HTML file for free</strong> on <strong>Netlify Drop</strong>, <strong>Cloudflare Pages</strong>, or <strong>Vercel</strong> by uploading this file renamed to <code>index.html</code>.</li>
             <li><strong>Attach your custom domain</strong> in the host's DNS settings and enable free HTTPS/SSL.</li>
-            <li><strong>Before allowing public users or real money:</strong> deploy the Python backend (<code>backend/app/main.py</code> + <code>deriv_client.py</code>) on a secure server (e.g. Railway, Render, or a VPS) so API tokens stay strictly server-side.</li>
+            <li><strong>Before allowing public users or real money:</strong> deploy the included ROOKWELL Node.js service on a secure server so OAuth tokens stay strictly server-side.</li>
           </ol>
         </div>
       </section>
@@ -934,122 +915,7 @@
       addLog(`Requesting Deriv proposal: ${side} ${symbol}, stake $${stake}.`, 'log-sys');
     }
 
-    // Deriv WebSocket Connector
-    function connectDeriv() {
-      const appId = (document.getElementById('derivAppId').value || '34zuq3fv5kzUKQfz5C9s').trim();
-      const token = (document.getElementById('derivToken').value || '').trim();
-      const symbol = document.getElementById('derivSymbol').value;
-
-      disconnectDeriv(true);
-      const wsUrl = `wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
-      addLog(`Connecting to Deriv WebSocket (${symbol})...`, 'log-sys');
-      document.getElementById('derivStateText').textContent = 'Connecting...';
-
-      try {
-        const ws = new WebSocket(wsUrl);
-        state.derivWs = ws;
-
-        ws.onopen = () => {
-          state.derivConnected = true;
-          document.getElementById('derivStateText').textContent = 'Connected';
-          document.getElementById('feedBadge').textContent = 'FEED: DERIV LIVE';
-          document.getElementById('feedBadge').className = 'badge emerald';
-          document.getElementById('sidebarDot').className = 'pulse-dot online';
-          document.getElementById('navDerivDot').className = 'dot live';
-          document.getElementById('sidebarConnText').textContent = 'Deriv Live Stream';
-          ws.send(JSON.stringify({ ticks: symbol, subscribe: 1 }));
-          if (token) {
-            ws.send(JSON.stringify({ authorize: token }));
-          } else {
-            document.getElementById('sidebarAcctText').textContent = 'Public Ticks (No Token)';
-            addLog('Deriv connected for live price ticks. Add a Demo token to place trades.', 'log-sys');
-          }
-        };
-
-        ws.onmessage = (evt) => {
-          const data = JSON.parse(evt.data);
-          if (data.error) {
-            state.pendingProposal = null;
-            state.pendingProposalMeta = null;
-            addLog(`Deriv Error: ${data.error.message}`, 'log-sell');
-            return;
-          }
-          if (data.msg_type === 'authorize') {
-            state.derivAuthorized = true;
-            state.derivAccount = data.authorize;
-            if (!data.authorize.is_virtual) {
-              emergencyStop();
-              addLog('Real account detected. Automated and manual order placement is disabled in this release.', 'log-sell');
-            }
-            document.getElementById('derivLoginId').textContent = data.authorize.loginid;
-            document.getElementById('derivBalText').textContent = `${data.authorize.balance} ${data.authorize.currency}`;
-            document.getElementById('sidebarAcctText').textContent = `Account: ${data.authorize.loginid}`;
-            document.getElementById('sidebarBalance').textContent = `${data.authorize.balance} ${data.authorize.currency}`;
-            document.getElementById('kpiPnl').textContent = '$' + Number(state.pnl || 0).toFixed(2);
-            document.getElementById('kpiBalance').textContent = `${data.authorize.balance} ${data.authorize.currency}`;
-            addLog(`Authorized Deriv account: ${data.authorize.loginid}`, 'log-buy');
-          }
-          if (data.msg_type === 'tick' && data.tick) {
-            const sym = data.tick.symbol;
-            const quote = parseFloat(data.tick.quote);
-            if (!state.prices[sym]) state.prices[sym] = [];
-            state.prices[sym].push(quote);
-            if (state.prices[sym].length > 30) state.prices[sym].shift();
-            document.getElementById('derivTickText').textContent = `${sym}: ${quote}`;
-            document.getElementById('lastTickPrice').textContent = `${sym}: ${quote}`;
-          }
-          if (data.msg_type === 'proposal' && data.proposal && state.pendingProposal) {
-            const pending = state.pendingProposal;
-            state.pendingProposalMeta = pending;
-            state.derivWs.send(JSON.stringify({ buy: data.proposal.id, price: pending.stake }));
-            addLog(`Proposal accepted; sending ${pending.botName} demo order.`, 'log-sys');
-          }
-          if (data.msg_type === 'buy' && data.buy) {
-            const pending = state.pendingProposalMeta || {};
-            state.pendingProposal = null;
-            state.pendingProposalMeta = null;
-            addLog(`Deriv contract opened. Contract ID: ${data.buy.contract_id}`, 'log-buy');
-            state.openContracts = state.openContracts || {};
-            state.openContracts[data.buy.contract_id] = pending;
-            state.derivWs.send(JSON.stringify({ proposal_open_contract: 1, contract_id: data.buy.contract_id, subscribe: 1 }));
-          }
-          if (data.msg_type === 'proposal_open_contract' && data.proposal_open_contract && data.proposal_open_contract.is_sold) {
-            const c = data.proposal_open_contract;
-            addLog(`Contract ${c.contract_id} closed. Profit: ${Number(c.profit || 0).toFixed(2)} ${c.currency || ''}`, Number(c.profit) >= 0 ? 'log-buy' : 'log-sell');
-            state.pnl += Number(c.profit || 0);
-            const meta = state.openContracts[c.contract_id] || {};
-            delete state.openContracts[c.contract_id];
-            state.trades.unshift({time:new Date().toLocaleTimeString(),bot:meta.botName || 'Deriv contract',symbol:c.underlying,side:c.contract_type,stake:Number(c.buy_price || 0),pnl:Number(c.profit || 0)});
-            renderAll();
-          }
-        };
-
-        ws.onclose = () => {
-          state.derivConnected = false;
-          state.derivAuthorized = false;
-          document.getElementById('derivStateText').textContent = 'Disconnected';
-        };
-      } catch (e) {
-        addLog(`WebSocket failed: ${e.message}`, 'log-sell');
-      }
-    }
-
-    function disconnectDeriv(silent = false) {
-      if (state.derivWs) {
-        try { state.derivWs.close(); } catch (_) {}
-        state.derivWs = null;
-      }
-      state.derivConnected = false;
-      state.derivAuthorized = false;
-      document.getElementById('derivStateText').textContent = 'Disconnected';
-      document.getElementById('feedBadge').textContent = 'FEED: SIMULATED';
-      document.getElementById('feedBadge').className = 'badge gold';
-      document.getElementById('sidebarDot').className = 'pulse-dot';
-      document.getElementById('navDerivDot').className = 'dot';
-      document.getElementById('sidebarConnText').textContent = 'Paper Engine (Sim)';
-      document.getElementById('sidebarAcctText').textContent = 'Mode: Safe Local Simulation';
-      if (!silent) addLog('Disconnected from Deriv. Running local simulation.', 'log-sys');
-    }
+    // Deriv OAuth login is handled by the ROOKWELL server below.
 
     // 1.5s Engine Loop
     setInterval(() => {
@@ -1148,6 +1014,49 @@
       a.click();
     }
 
+
+
+    // ROOKWELL OAuth 2.0 client integration. Tokens remain server-side.
+    async function refreshDerivOAuthStatus() {
+      const status = document.getElementById('oauthStatus');
+      const accountsBox = document.getElementById('oauthAccounts');
+      try {
+        const response = await fetch('/api/session', { credentials: 'same-origin' });
+        const data = await response.json();
+        if (!data.connected) {
+          status.textContent = data.expired ? 'Your Deriv authorization expired. Please reconnect.' : 'Not connected. Select Connect to Deriv to sign in securely.';
+          accountsBox.innerHTML = '';
+          return;
+        }
+        status.textContent = 'Deriv authorization active for this browser session.';
+        if (Array.isArray(data.accounts) && data.accounts.length) {
+          accountsBox.innerHTML = '<div class="metric-note" style="margin-bottom:6px;">Accounts returned by Deriv:</div>' + data.accounts.map(a => `<div class="metric-note" style="padding:8px 10px;margin:5px 0;background:#080c14;border-radius:8px;"><strong>${String(a.account_id).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong> · ${String(a.account_type || 'Deriv account')} · ${String(a.currency || '')}</div>`).join('');
+        } else {
+          accountsBox.textContent = 'Authorization received. Deriv did not return account details in the expected format; account discovery needs checking.';
+        }
+      } catch (_) { status.textContent = 'Could not check the ROOKWELL authentication service.'; }
+    }
+    function connectDeriv() { window.location.assign('/auth/deriv/start'); }
+    async function disconnectDeriv(silent = false) {
+      try { await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+      state.derivAuthorized = false; state.derivConnected = false; state.derivAccount = null;
+      if (state.derivWs) { try { state.derivWs.close(); } catch (_) {} state.derivWs = null; }
+      const status = document.getElementById('oauthStatus');
+      const accountsBox = document.getElementById('oauthAccounts');
+      if (status) status.textContent = 'Disconnected from Deriv.';
+      if (accountsBox) accountsBox.innerHTML = '';
+      document.getElementById('derivStateText').textContent = 'Disconnected';
+      document.getElementById('feedBadge').textContent = 'FEED: SIMULATED';
+      document.getElementById('feedBadge').className = 'badge gold';
+      if (!silent) addLog('Deriv session disconnected.', 'log-sys');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshDerivOAuthStatus();
+      if (new URLSearchParams(location.search).get('deriv') === 'connected') {
+        history.replaceState({}, document.title, location.pathname);
+        addLog('Deriv OAuth completed. Account session is held securely by ROOKWELL.', 'log-buy');
+      }
+    });
 
     // No token persistence: connect only after the operator enters a token for this session.
     document.addEventListener('DOMContentLoaded', () => {
