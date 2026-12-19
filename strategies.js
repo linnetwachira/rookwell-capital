@@ -1,0 +1,4 @@
+'use strict';
+const I=require('./indicators');
+function signals(candles){if(!Array.isArray(candles)||candles.length<30)throw new TypeError('At least 30 OHLC candles are required');const closes=candles.map(c=>c.close),fast=I.ema(closes,9),slow=I.ema(closes,21),momentum=I.rsi(closes,14),channel=I.donchian(candles,20);return candles.map((c,i)=>{const out={time:c.time??i,close:c.close,trend:'HOLD',reversal:'HOLD',breakout:'HOLD'};if(i>21&&fast[i-1]!==null&&slow[i-1]!==null){if(fast[i]>slow[i]&&fast[i-1]<=slow[i-1])out.trend='LONG';if(fast[i]<slow[i]&&fast[i-1]>=slow[i-1])out.trend='SHORT';}if(momentum[i]!==null){if(momentum[i]<30)out.reversal='WATCH_LONG';else if(momentum[i]>70)out.reversal='WATCH_SHORT';}if(channel[i]){if(c.close>channel[i].upper)out.breakout='LONG';else if(c.close<channel[i].lower)out.breakout='SHORT';}return out;});}
+module.exports={signals};
