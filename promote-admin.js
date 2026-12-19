@@ -1,0 +1,3 @@
+'use strict';
+require('dotenv').config();const {Pool}=require('pg');
+(async()=>{if(!process.env.DATABASE_URL||!process.env.ADMIN_EMAIL){console.error('Set DATABASE_URL and ADMIN_EMAIL');process.exit(1)}const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==='disable'?false:{rejectUnauthorized:false}});try{const q=await pool.query("UPDATE users SET role='admin',updated_at=now() WHERE email=$1 RETURNING id,email,role",[process.env.ADMIN_EMAIL.toLowerCase()]);if(!q.rowCount)throw new Error('No member found for ADMIN_EMAIL');console.log('Administrator role assigned:',q.rows[0].email)}catch(e){console.error(e.message);process.exitCode=1}finally{await pool.end()}})();

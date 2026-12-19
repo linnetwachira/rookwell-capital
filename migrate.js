@@ -1,0 +1,5 @@
+'use strict';
+require('dotenv').config();
+const fs=require('node:fs'),path=require('node:path');const {Pool}=require('pg');
+if(!process.env.DATABASE_URL){console.error('DATABASE_URL is required');process.exit(1)}
+(async()=>{const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==='disable'?false:{rejectUnauthorized:false}});try{await pool.query('CREATE TABLE IF NOT EXISTS schema_migrations(name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())');const dir=path.join(__dirname,'..','migrations');for(const file of fs.readdirSync(dir).filter(x=>x.endsWith('.sql')).sort()){const seen=await pool.query('SELECT 1 FROM schema_migrations WHERE name=$1',[file]);if(seen.rowCount)continue;const sql=fs.readFileSync(path.join(dir,file),'utf8'),c=await pool.connect();try{await c.query('BEGIN');await c.query(sql);await c.query('INSERT INTO schema_migrations(name) VALUES($1)',[file]);await c.query('COMMIT');console.log('Applied',file)}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}}catch(e){console.error('Migration failed:',e.message);process.exitCode=1}finally{await pool.end()}})();
